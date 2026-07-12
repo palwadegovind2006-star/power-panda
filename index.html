@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EnergyWise AI — Smart Home Energy Advisor</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- IBM watsonx Orchestrate Embedded Chat Widget — Configuration -->
+  <script>
+    window.wxOConfiguration = {
+      orchestrationID: "c0175ebad46242cab454544e6e41c47a_7c78f388-610a-4b78-937b-51c5ae93d6c3",
+      hostURL: "https://eu-gb.watson-orchestrate.cloud.ibm.com",
+      rootElementID: "root",
+      deploymentPlatform: "ibmcloud",
+      crn: "crn:v1:bluemix:public:watsonx-orchestrate:eu-gb:a/c0175ebad46242cab454544e6e41c47a:7c78f388-610a-4b78-937b-51c5ae93d6c3::",
+      chatOptions: {
+        agentId: "0d957c6e-9623-4085-becb-5e50ebbd5f65",
+        agentEnvironmentId: "488fb9d5-b736-422c-a62f-c2363e7847ce",
+      }
+    };
+    setTimeout(function () {
+      const script = document.createElement('script');
+      script.src = `${window.wxOConfiguration.hostURL}/wxochat/wxoLoader.js?embed=true`;
+      script.addEventListener('load', function () {
+        wxoLoader.init();
+      });
+      document.head.appendChild(script);
+    }, 0);
+  </script>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loader" class="loader-overlay">
+    <div class="loader-content">
+      <div class="loader-logo">
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="28" fill="url(#lg1)"/><path d="M28 14v10l7 4" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="28" cy="28" r="6" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="2"/><defs><linearGradient id="lg1" x1="0" y1="0" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#00d4aa"/><stop offset="1" stop-color="#0070f3"/></linearGradient></defs></svg>
+      </div>
+      <p class="loader-text">EnergyWise AI</p>
+      <div class="loader-bar"><div class="loader-progress"></div></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <svg width="32" height="32" viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="28" fill="url(#slg)"/><path d="M28 14v10l7 4" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="28" cy="28" r="6" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="2"/><defs><linearGradient id="slg" x1="0" y1="0" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#00d4aa"/><stop offset="1" stop-color="#0070f3"/></linearGradient></defs></svg>
+        <span>EnergyWise</span>
+      </div>
+      <button id="sidebar-close" class="sidebar-close" aria-label="Close sidebar">&#10005;</button>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#hero" class="nav-item active" data-section="hero">
+        <span class="nav-icon">&#8962;</span><span>Home</span>
+      </a>
+      <a href="#dashboard" class="nav-item" data-section="dashboard">
+        <span class="nav-icon">&#9783;</span><span>Dashboard</span>
+      </a>
+      <a href="#energy-usage" class="nav-item" data-section="energy-usage">
+        <span class="nav-icon">&#9889;</span><span>Energy Usage</span>
+      </a>
+      <a href="#bill-estimator" class="nav-item" data-section="bill-estimator">
+        <span class="nav-icon">&#128181;</span><span>Bill Estimator</span>
+      </a>
+      <a href="#appliances" class="nav-item" data-section="appliances">
+        <span class="nav-icon">&#128268;</span><span>Appliances</span>
+      </a>
+      <a href="#ai-advisor" class="nav-item" data-section="ai-advisor">
+        <span class="nav-icon">&#129302;</span><span>AI Advisor</span>
+      </a>
+      <a href="#tips" class="nav-item" data-section="tips">
+        <span class="nav-icon">&#128161;</span><span>Tips</span>
+      </a>
+      <a href="#settings" class="nav-item" data-section="settings">
+        <span class="nav-icon">&#9881;</span><span>Settings</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-status">
+        <span class="status-dot"></span>
+        <span>AI Agent Online</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Sidebar Overlay -->
+  <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+  <!-- Top Navbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-btn" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-brand">
+        <svg width="28" height="28" viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="28" fill="url(#tlg)"/><path d="M28 14v10l7 4" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="28" cy="28" r="6" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="2"/><defs><linearGradient id="tlg" x1="0" y1="0" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#00d4aa"/><stop offset="1" stop-color="#0070f3"/></linearGradient></defs></svg>
+        <span>EnergyWise <em>AI</em></span>
+      </div>
+    </div>
+    <div class="topbar-search">
+      <span class="search-icon">&#128269;</span>
+      <input type="text" id="search-input" placeholder="Search energy tips, appliances…" autocomplete="off" />
+      <div id="search-dropdown" class="search-dropdown hidden"></div>
+    </div>
+    <div class="topbar-right">
+      <button id="theme-toggle" class="theme-btn" aria-label="Toggle theme" title="Toggle Dark/Light Mode">
+        <span id="theme-icon">☀️</span>
+      </button>
+      <button class="notify-btn" aria-label="Notifications" onclick="showToast('⚡ High usage alert: AC running for 8 hours!','warning')">
+        <span>&#128276;</span>
+        <span class="notify-badge">3</span>
+      </button>
+      <div class="avatar">EW</div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="main-content">
+
+    <!-- ===== HERO ===== -->
+    <section id="hero" class="section hero-section">
+      <div class="hero-bg-grid"></div>
+      <div class="hero-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+      </div>
+      <div class="hero-content reveal">
+        <div class="hero-badge">&#9889; Powered by IBM watsonx Orchestrate</div>
+        <h1 class="hero-title">
+          Smart Energy,<br/>
+          <span class="gradient-text">Smarter Living</span>
+        </h1>
+        <p class="hero-subtitle">
+          Your AI-powered home energy advisor. Monitor usage, cut bills, and build a greener future — all in one intelligent dashboard.
+        </p>
+        <div class="hero-actions">
+          <a href="#ai-advisor" class="btn btn-primary">
+            <span>&#129302;</span> Talk to AI Advisor
+          </a>
+          <a href="#dashboard" class="btn btn-secondary">
+            <span>&#9783;</span> View Dashboard
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="stat-num" data-target="38">0</span><span>%</span>
+            <span class="stat-label">Avg. Bill Reduction</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="hero-stat">
+            <span class="stat-num" data-target="12400">0</span><span>+</span>
+            <span class="stat-label">Homes Optimized</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="hero-stat">
+            <span class="stat-num" data-target="5200">0</span><span> kg</span>
+            <span class="stat-label">CO₂ Saved/Month</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual reveal">
+        <div class="home-card">
+          <div class="home-card-header">
+            <span class="home-card-title">Live Energy Monitor</span>
+            <span class="live-badge">● LIVE</span>
+          </div>
+          <div class="energy-ring-wrap">
+            <svg class="energy-ring" viewBox="0 0 160 160" width="160" height="160">
+              <circle cx="80" cy="80" r="66" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14"/>
+              <circle cx="80" cy="80" r="66" fill="none" stroke="url(#ringGrad)" stroke-width="14" stroke-linecap="round"
+                stroke-dasharray="414" stroke-dashoffset="100" transform="rotate(-90 80 80)" class="ring-arc"/>
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#00d4aa"/>
+                  <stop offset="100%" stop-color="#0070f3"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-value">3.2</span>
+              <span class="ring-unit">kWh</span>
+              <span class="ring-label">Current Load</span>
+            </div>
+          </div>
+          <div class="home-card-metrics">
+            <div class="metric-chip"><span class="chip-dot green"></span>Solar: 1.1 kW</div>
+            <div class="metric-chip"><span class="chip-dot blue"></span>Grid: 2.1 kW</div>
+            <div class="metric-chip"><span class="chip-dot orange"></span>Peak Soon</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DASHBOARD ===== -->
+    <section id="dashboard" class="section">
+      <div class="section-header reveal">
+        <h2 class="section-title">Energy <span class="gradient-text">Dashboard</span></h2>
+        <p class="section-subtitle">Real-time insights into your home's energy performance</p>
+      </div>
+      <div class="dashboard-grid">
+        <div class="dash-card reveal glass-card" style="--delay:0.1s">
+          <div class="dash-card-icon" style="background:linear-gradient(135deg,#00d4aa22,#00d4aa44)">
+            <span style="font-size:1.6rem">&#9889;</span>
+          </div>
+          <div class="dash-card-body">
+            <p class="dash-label">Today's Usage</p>
+            <h3 class="dash-value"><span class="count-anim" data-target="18.4">0</span> kWh</h3>
+            <span class="dash-trend down">&#8595; 12% vs yesterday</span>
+          </div>
+        </div>
+        <div class="dash-card reveal glass-card" style="--delay:0.2s">
+          <div class="dash-card-icon" style="background:linear-gradient(135deg,#0070f322,#0070f344)">
+            <span style="font-size:1.6rem">&#128181;</span>
+          </div>
+          <div class="dash-card-body">
+            <p class="dash-label">Estimated Bill</p>
+            <h3 class="dash-value">₹ <span class="count-anim" data-target="2840">0</span></h3>
+            <span class="dash-trend up">&#8593; ₹140 vs last month</span>
+          </div>
+        </div>
+        <div class="dash-card reveal glass-card" style="--delay:0.3s">
+          <div class="dash-card-icon" style="background:linear-gradient(135deg,#f59e0b22,#f59e0b44)">
+            <span style="font-size:1.6rem">&#9728;</span>
+          </div>
+          <div class="dash-card-body">
+            <p class="dash-label">Solar Generated</p>
+            <h3 class="dash-value"><span class="count-anim" data-target="4.8">0</span> kWh</h3>
+            <span class="dash-trend down">&#8595; Saved ₹ 384 today</span>
+          </div>
+        </div>
+        <div class="dash-card reveal glass-card" style="--delay:0.4s">
+          <div class="dash-card-icon" style="background:linear-gradient(135deg,#10b98122,#10b98144)">
+            <span style="font-size:1.6rem">&#127807;</span>
+          </div>
+          <div class="dash-card-body">
+            <p class="dash-label">Carbon Saved</p>
+            <h3 class="dash-value"><span class="count-anim" data-target="3.9">0</span> kg</h3>
+            <span class="dash-trend down">&#8595; CO₂ this month</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart Placeholders -->
+      <div class="charts-row reveal">
+        <div class="chart-card glass-card">
+          <div class="chart-header">
+            <h4>Weekly Energy Consumption</h4>
+            <span class="chart-badge">kWh</span>
+          </div>
+          <div class="bar-chart">
+            <div class="bar-group" style="--h:55%"><div class="bar"></div><span>Mon</span></div>
+            <div class="bar-group" style="--h:80%"><div class="bar peak"></div><span>Tue</span></div>
+            <div class="bar-group" style="--h:65%"><div class="bar"></div><span>Wed</span></div>
+            <div class="bar-group" style="--h:72%"><div class="bar"></div><span>Thu</span></div>
+            <div class="bar-group" style="--h:48%"><div class="bar"></div><span>Fri</span></div>
+            <div class="bar-group" style="--h:90%"><div class="bar peak"></div><span>Sat</span></div>
+            <div class="bar-group" style="--h:60%"><div class="bar"></div><span>Sun</span></div>
+          </div>
+        </div>
+        <div class="chart-card glass-card">
+          <div class="chart-header">
+            <h4>Appliance Share</h4>
+            <span class="chart-badge">%</span>
+          </div>
+          <div class="donut-chart-wrap">
+            <svg viewBox="0 0 120 120" class="donut-svg">
+              <circle cx="60" cy="60" r="45" fill="none" stroke="#0070f3" stroke-width="18" stroke-dasharray="113 170" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="45" fill="none" stroke="#00d4aa" stroke-width="18" stroke-dasharray="68 215" stroke-dashoffset="-113" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="45" fill="none" stroke="#f59e0b" stroke-width="18" stroke-dasharray="45 238" stroke-dashoffset="-181" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="45" fill="none" stroke="#ef4444" stroke-width="18" stroke-dasharray="57 226" stroke-dashoffset="-226" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="32" fill="var(--card-bg)"/>
+              <text x="60" y="64" text-anchor="middle" fill="var(--text-primary)" font-size="10" font-weight="700">Usage</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="legend-item"><span style="background:#0070f3"></span>AC — 40%</div>
+              <div class="legend-item"><span style="background:#00d4aa"></span>Geyser — 24%</div>
+              <div class="legend-item"><span style="background:#f59e0b"></span>Fridge — 16%</div>
+              <div class="legend-item"><span style="background:#ef4444"></span>Others — 20%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ENERGY USAGE ===== -->
+    <section id="energy-usage" class="section">
+      <div class="section-header reveal">
+        <h2 class="section-title">Energy <span class="gradient-text">Consumption</span> Overview</h2>
+        <p class="section-subtitle">Understand where your electricity goes and how to optimize it</p>
+      </div>
+      <div class="usage-grid">
+        <div class="usage-card glass-card reveal">
+          <h4>&#128200; Monthly Trend</h4>
+          <div class="sparkline">
+            <div class="spark-bar" style="--h:40%"></div><div class="spark-bar" style="--h:65%"></div>
+            <div class="spark-bar" style="--h:55%"></div><div class="spark-bar" style="--h:80%"></div>
+            <div class="spark-bar" style="--h:70%"></div><div class="spark-bar high" style="--h:95%"></div>
+            <div class="spark-bar" style="--h:60%"></div><div class="spark-bar" style="--h:75%"></div>
+            <div class="spark-bar" style="--h:50%"></div><div class="spark-bar" style="--h:85%"></div>
+            <div class="spark-bar" style="--h:45%"></div><div class="spark-bar" style="--h:72%"></div>
+          </div>
+          <div class="usage-meta">
+            <span>Jan–Dec Average</span><strong>420 kWh/month</strong>
+          </div>
+        </div>
+        <div class="usage-card glass-card reveal">
+          <h4>&#9729; Peak Hours Alert</h4>
+          <div class="peak-hours">
+            <div class="peak-slot hot">6 PM – 10 PM<span>Peak Demand</span></div>
+            <div class="peak-slot warm">6 AM – 9 AM<span>Morning Rush</span></div>
+            <div class="peak-slot cool">11 AM – 5 PM<span>Low Demand</span></div>
+            <div class="peak-slot cool">10 PM – 6 AM<span>Off-Peak</span></div>
+          </div>
+        </div>
+        <div class="usage-card glass-card reveal">
+          <h4>&#127775; Efficiency Score</h4>
+          <div class="score-wrap">
+            <div class="score-ring">
+              <svg viewBox="0 0 100 100" width="100" height="100">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="10"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="url(#scoreGrad)" stroke-width="10"
+                  stroke-dasharray="251" stroke-dashoffset="63" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+                <defs><linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#00d4aa"/><stop offset="100%" stop-color="#0070f3"/>
+                </linearGradient></defs>
+              </svg>
+              <div class="score-text">75<small>/100</small></div>
+            </div>
+            <div class="score-breakdown">
+              <div class="score-row"><span>AC Usage</span><div class="score-bar"><div style="width:82%;background:#ef4444"></div></div></div>
+              <div class="score-row"><span>Lighting</span><div class="score-bar"><div style="width:45%;background:#00d4aa"></div></div></div>
+              <div class="score-row"><span>Appliances</span><div class="score-bar"><div style="width:60%;background:#0070f3"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BILL ESTIMATOR ===== -->
+    <section id="bill-estimator" class="section">
+      <div class="section-header reveal">
+        <h2 class="section-title">Electricity Bill <span class="gradient-text">Estimation</span></h2>
+        <p class="section-subtitle">Understand your billing slabs and monthly cost breakdown</p>
+      </div>
+      <div class="bill-grid">
+        <div class="bill-card glass-card reveal">
+          <div class="bill-icon">&#128195;</div>
+          <h4>Slab Tariff Guide</h4>
+          <table class="slab-table">
+            <tr><th>Units (kWh)</th><th>Rate (₹/unit)</th></tr>
+            <tr><td>0 – 100</td><td>₹ 3.50</td></tr>
+            <tr><td>101 – 200</td><td>₹ 5.00</td></tr>
+            <tr><td>201 – 300</td><td>₹ 6.50</td></tr>
+            <tr><td>301 – 400</td><td>₹ 7.00</td></tr>
+            <tr class="highlight-row"><td>400+</td><td>₹ 8.50</td></tr>
+          </table>
+        </div>
+        <div class="bill-card glass-card reveal">
+          <div class="bill-icon">&#128202;</div>
+          <h4>This Month's Estimate</h4>
+          <div class="bill-breakdown">
+            <div class="bill-row"><span>Energy Charges</span><span>₹ 2,400</span></div>
+            <div class="bill-row"><span>Fixed Charges</span><span>₹ 120</span></div>
+            <div class="bill-row"><span>Fuel Surcharge</span><span>₹ 180</span></div>
+            <div class="bill-row"><span>Taxes (18% GST)</span><span>₹ 482</span></div>
+            <div class="bill-row total"><span>Total Payable</span><span>₹ 3,182</span></div>
+          </div>
+          <button class="btn btn-primary btn-sm quick-action-btn" data-prompt="Estimate my electricity bill">&#129302; Ask AI to Estimate</button>
+        </div>
+        <div class="bill-card glass-card reveal">
+          <div class="bill-icon">&#127775;</div>
+          <h4>BEE Star Rating Guide</h4>
+          <div class="star-ratings">
+            <div class="star-row"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span class="star-label good">5 Star — Best Efficiency</span></div>
+            <div class="star-row"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</span><span class="star-label ok">4 Star — Very Good</span></div>
+            <div class="star-row"><span class="stars">&#9733;&#9733;&#9733;&#9734;&#9734;</span><span class="star-label ok">3 Star — Good</span></div>
+            <div class="star-row"><span class="stars">&#9733;&#9733;&#9734;&#9734;&#9734;</span><span class="star-label warn">2 Star — Average</span></div>
+            <div class="star-row"><span class="stars">&#9733;&#9734;&#9734;&#9734;&#9734;</span><span class="star-label bad">1 Star — Low Efficiency</span></div>
+          </div>
+          <button class="btn btn-secondary btn-sm quick-action-btn" data-prompt="Explain BEE Star Ratings">Learn More from AI</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== APPLIANCES ===== -->
+    <section id="appliances" class="section">
+      <div class="section-header reveal">
+        <h2 class="section-title">Appliance Power <span class="gradient-text">Consumption</span></h2>
+        <p class="section-subtitle">See how much each appliance costs you per day</p>
+      </div>
+      <div class="appliance-grid" id="appliance-grid">
+        <!-- Rendered by JS -->
+      </div>
+      <div class="text-center reveal" style="margin-top:2rem">
+        <button class="btn btn-primary quick-action-btn" data-prompt="Which appliance consumes the most electricity?">
+          &#129302; Ask AI: Which Uses Most Power?
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== AI ADVISOR ===== -->
+    <section id="ai-advisor" class="section">
+      <div class="section-header reveal">
+        <h2 class="section-title">AI Energy <span class="gradient-text">Advisor</span></h2>
+        <p class="section-subtitle">Powered by IBM watsonx Orchestrate — your intelligent home energy assistant</p>
+      </div>
+      <div class="ai-advisor-layout">
+        <div class="quick-actions reveal">
+          <h4 class="qa-title">&#9889; Quick Actions</h4>
+          <p class="qa-subtitle">Click to instantly query your AI Advisor</p>
+          <div class="qa-buttons">
+            <button class="qa-btn quick-action-btn" data-prompt="Estimate my electricity bill">&#128181; Estimate my electricity bill</button>
+            <button class="qa-btn quick-action-btn" data-prompt="Analyze my home energy usage">&#128200; Analyze my home energy usage</button>
+            <button class="qa-btn quick-action-btn" data-prompt="Suggest energy saving tips">&#128161; Suggest energy saving tips</button>
+            <button class="qa-btn quick-action-btn" data-prompt="Which appliance consumes the most electricity?">&#128268; Most power-hungry appliance?</button>
+            <button class="qa-btn quick-action-btn" data-prompt="How can I reduce my electricity bill?">&#128184; Reduce my electricity bill</button>
+            <button class="qa-btn quick-action-btn" data-prompt="Explain BEE Star Ratings">&#127775; Explain BEE Star Ratings</button>
+            <button class="qa-btn quick-action-btn" data-prompt="Best time to use washing machine">&#128260; Best time for washing machine</button>
+            <button class="qa-btn quick-action-btn" data-prompt="Solar panel recommendations">&#9728; Solar panel recommendations</button>
+          </div>
+        </div>
+        <div class="chat-container reveal">
+          <div class="chat-header">
+            <div class="chat-agent-info">
+              <div class="agent-avatar">&#129302;</div>
+              <div>
+                <strong>EnergyWise AI Agent</strong>
+                <span class="agent-status">● Online — IBM watsonx Orchestrate</span>
+              </div>
+            </div>
+          </div>
+          <!-- IBM watsonx Orchestrate Embedded Chat Widget — mounts here via wxoLoader.init() -->
+          <div id="root" class="chat-widget-root"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TIPS ===== -->
+    <section id="tips" class="section">
+      <div class="section-header reveal">
+        <h2 class="section-title">Smart Energy <span class="gradient-text">Saving Tips</span></h2>
+        <p class="section-subtitle">Actionable recommendations to slash your electricity bill</p>
+      </div>
+      <div class="tips-grid" id="tips-grid">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- High Power Usage Alerts -->
+      <div class="alerts-section reveal">
+        <h3 class="alerts-title">&#9888; High Power Usage Alerts</h3>
+        <div class="alerts-list" id="alerts-list">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MONTHLY BILL ANALYSIS ===== -->
+    <section class="section">
+      <div class="section-header reveal">
+        <h2 class="section-title">Monthly Bill <span class="gradient-text">Analysis</span></h2>
+        <p class="section-subtitle">Track your electricity expenditure across the year</p>
+      </div>
+      <div class="monthly-grid" id="monthly-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ===== SMART METER ===== -->
+    <section class="section">
+      <div class="section-header reveal">
+        <h2 class="section-title">Smart <span class="gradient-text">Meter</span> Information</h2>
+        <p class="section-subtitle">Your connected smart meter status and real-time readings</p>
+      </div>
+      <div class="smart-meter-layout">
+        <div class="meter-card glass-card reveal">
+          <div class="meter-display">
+            <div class="meter-screen">
+              <span class="meter-digits">0 0 4 8 6 . 3</span>
+              <span class="meter-unit-display">kWh</span>
+            </div>
+            <div class="meter-label">Smart Meter ID: SM-2024-INV-9821</div>
+          </div>
+          <div class="meter-details">
+            <div class="meter-detail"><span>Status</span><strong class="text-green">● Connected</strong></div>
+            <div class="meter-detail"><span>Last Sync</span><strong>Just now</strong></div>
+            <div class="meter-detail"><span>Current Load</span><strong>3.2 kW</strong></div>
+            <div class="meter-detail"><span>Voltage</span><strong>230 V</strong></div>
+            <div class="meter-detail"><span>Frequency</span><strong>50 Hz</strong></div>
+            <div class="meter-detail"><span>Power Factor</span><strong>0.94</strong></div>
+          </div>
+        </div>
+        <div class="meter-info glass-card reveal">
+          <h4>&#128209; Electricity Bill Calculation Guide</h4>
+          <div class="calc-steps">
+            <div class="calc-step"><span class="step-num">1</span><div><strong>Find Wattage</strong><p>Check the label on each appliance for wattage (W)</p></div></div>
+            <div class="calc-step"><span class="step-num">2</span><div><strong>Calculate Daily kWh</strong><p>kWh = (Watts × Hours used) ÷ 1000</p></div></div>
+            <div class="calc-step"><span class="step-num">3</span><div><strong>Monthly Units</strong><p>Monthly kWh = Daily kWh × 30 days</p></div></div>
+            <div class="calc-step"><span class="step-num">4</span><div><strong>Apply Tariff Slab</strong><p>Multiply units by your DISCOM's slab rate</p></div></div>
+            <div class="calc-step"><span class="step-num">5</span><div><strong>Add Taxes</strong><p>Add fixed charges, surcharges, and GST</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SOLAR & CARBON ===== -->
+    <section class="section">
+      <div class="section-header reveal">
+        <h2 class="section-title">Renewable Energy & <span class="gradient-text">Carbon Footprint</span></h2>
+        <p class="section-subtitle">Shift to solar and track your environmental impact</p>
+      </div>
+      <div class="solar-carbon-grid">
+        <div class="solar-card glass-card reveal">
+          <div class="solar-header">
+            <span style="font-size:2.5rem">&#9728;</span>
+            <div>
+              <h4>Solar Panel Recommendations</h4>
+              <p>Tailored for your home's energy profile</p>
+            </div>
+          </div>
+          <div class="solar-stats">
+            <div class="solar-stat"><span>Recommended Capacity</span><strong>5 kWp</strong></div>
+            <div class="solar-stat"><span>Daily Generation (Est.)</span><strong>20 kWh</strong></div>
+            <div class="solar-stat"><span>Monthly Savings</span><strong>₹ 1,800</strong></div>
+            <div class="solar-stat"><span>Payback Period</span><strong>4–5 Years</strong></div>
+            <div class="solar-stat"><span>Subsidy Available</span><strong>Up to 40%</strong></div>
+            <div class="solar-stat"><span>CO₂ Offset/Year</span><strong>3.5 Tonnes</strong></div>
+          </div>
+          <button class="btn btn-primary quick-action-btn" data-prompt="Solar panel recommendations">&#129302; Get AI Solar Advice</button>
+        </div>
+        <div class="carbon-card glass-card reveal">
+          <div class="carbon-header">
+            <span style="font-size:2.5rem">&#127807;</span>
+            <div>
+              <h4>Carbon Footprint Awareness</h4>
+              <p>Your home's environmental impact this month</p>
+            </div>
+          </div>
+          <div class="carbon-meter">
+            <div class="carbon-gauge-wrap">
+              <svg viewBox="0 0 200 120" width="200">
+                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="14" stroke-linecap="round"/>
+                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#carbonGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="75"/>
+                <defs><linearGradient id="carbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/>
+                </linearGradient></defs>
+              </svg>
+              <div class="carbon-value">142 kg<small>CO₂ this month</small></div>
+            </div>
+          </div>
+          <div class="carbon-facts">
+            <div class="carbon-fact"><span>&#127807;</span><p>Equivalent to driving <strong>560 km</strong> by car</p></div>
+            <div class="carbon-fact"><span>&#127795;</span><p>Offset by planting <strong>7 trees</strong></p></div>
+            <div class="carbon-fact"><span>&#9728;</span><p>Solar can cut this by <strong>70%</strong></p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== WEATHER IMPACT ===== -->
+    <section class="section">
+      <div class="section-header reveal">
+        <h2 class="section-title">Weather Impact on <span class="gradient-text">Energy Usage</span></h2>
+        <p class="section-subtitle">How today's weather affects your electricity consumption</p>
+      </div>
+      <div class="weather-grid">
+        <div class="weather-card glass-card reveal">
+          <div class="weather-main">
+            <span class="weather-icon-lg">&#9728;</span>
+            <div><h3>38°C</h3><p>Sunny — High AC demand expected</p></div>
+          </div>
+          <div class="weather-impact">
+            <div class="impact-item"><span>AC Load Increase</span><strong class="text-red">+34%</strong></div>
+            <div class="impact-item"><span>Solar Potential</span><strong class="text-green">Excellent</strong></div>
+            <div class="impact-item"><span>Humidity</span><strong>62%</strong></div>
+          </div>
+        </div>
+        <div class="weather-card glass-card reveal">
+          <h4>&#128200; 7-Day Energy Forecast</h4>
+          <div class="forecast-list">
+            <div class="forecast-item"><span>Mon</span><span>&#9728;</span><span class="text-red">High</span></div>
+            <div class="forecast-item"><span>Tue</span><span>&#9925;</span><span class="text-yellow">Moderate</span></div>
+            <div class="forecast-item"><span>Wed</span><span>&#127783;</span><span class="text-green">Low</span></div>
+            <div class="forecast-item"><span>Thu</span><span>&#9728;</span><span class="text-red">High</span></div>
+            <div class="forecast-item"><span>Fri</span><span>&#9925;</span><span class="text-yellow">Moderate</span></div>
+            <div class="forecast-item"><span>Sat</span><span>&#9728;</span><span class="text-red">High</span></div>
+            <div class="forecast-item"><span>Sun</span><span>&#127783;</span><span class="text-green">Low</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS ===== -->
+    <section id="settings" class="section">
+      <div class="section-header reveal">
+        <h2 class="section-title">App <span class="gradient-text">Settings</span></h2>
+        <p class="section-subtitle">Customize your EnergyWise AI experience</p>
+      </div>
+      <div class="settings-grid">
+        <div class="settings-card glass-card reveal">
+          <h4>&#127968; Home Profile</h4>
+          <div class="setting-row">
+            <label>Home Type</label>
+            <select class="setting-input"><option>Apartment</option><option>Villa</option><option>Bungalow</option></select>
+          </div>
+          <div class="setting-row">
+            <label>Monthly Budget (₹)</label>
+            <input type="number" class="setting-input" value="3000" />
+          </div>
+          <div class="setting-row">
+            <label>City / DISCOM</label>
+            <input type="text" class="setting-input" value="Mumbai - BEST" />
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showToast('✅ Settings saved!','success')">Save Profile</button>
+        </div>
+        <div class="settings-card glass-card reveal">
+          <h4>&#128276; Notifications</h4>
+          <div class="toggle-row"><span>High Usage Alerts</span><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><span>Daily Report</span><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><span>Bill Due Reminder</span><label class="toggle-switch"><input type="checkbox"/><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><span>Solar Optimization Tips</span><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+        </div>
+        <div class="settings-card glass-card reveal">
+          <h4>&#127774; Display</h4>
+          <div class="toggle-row"><span>Dark Mode</span><label class="toggle-switch"><input type="checkbox" id="settings-dark-toggle" checked/><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><span>Animations</span><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-slider"></span></label></div>
+          <div class="toggle-row"><span>Compact View</span><label class="toggle-switch"><input type="checkbox"/><span class="toggle-slider"></span></label></div>
+          <div class="setting-row" style="margin-top:1rem">
+            <label>Language</label>
+            <select class="setting-input"><option>English</option><option>Hindi</option><option>Tamil</option></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <svg width="36" height="36" viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="28" fill="url(#flg)"/><path d="M28 14v10l7 4" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="28" cy="28" r="6" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="2"/><defs><linearGradient id="flg" x1="0" y1="0" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#00d4aa"/><stop offset="1" stop-color="#0070f3"/></linearGradient></defs></svg>
+          <span>EnergyWise AI</span>
+        </div>
+        <p>Intelligent energy management for modern homes. Powered by IBM watsonx Orchestrate.</p>
+        <div class="social-links">
+          <a href="#" class="social-btn" aria-label="Twitter">𝕏</a>
+          <a href="#" class="social-btn" aria-label="LinkedIn">in</a>
+          <a href="#" class="social-btn" aria-label="GitHub">&#9670;</a>
+          <a href="#" class="social-btn" aria-label="YouTube">&#9654;</a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h5>Product</h5>
+          <a href="#dashboard">Dashboard</a>
+          <a href="#ai-advisor">AI Advisor</a>
+          <a href="#bill-estimator">Bill Estimator</a>
+          <a href="#appliances">Appliances</a>
+        </div>
+        <div class="footer-col">
+          <h5>Resources</h5>
+          <a href="#">BEE Guidelines</a>
+          <a href="#">Tariff Calculator</a>
+          <a href="#">Solar Guide</a>
+          <a href="#">Carbon Tracker</a>
+        </div>
+        <div class="footer-col">
+          <h5>Support</h5>
+          <a href="#">Help Center</a>
+          <a href="#">Contact Us</a>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 EnergyWise AI. Built with IBM watsonx Orchestrate.</span>
+      <span>Made with &#10084; for a greener planet &#127807;</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
